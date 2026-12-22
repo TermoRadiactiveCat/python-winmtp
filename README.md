@@ -28,6 +28,7 @@ All COM calls are serialized into a dedicated background MTA thread with protect
   - [Working with Folders](#working-with-folders)
   - [Searching Files (glob / rglob / walk)](#searching-files-glob--rglob--walk)
   - [In-Memory Read and Write](#in-memory-read-and-write)
+  - [Local Drives (`Storages`)](#local-drives-storages)
 - [Persistent Sessions (`MTPSession`)](#persistent-sessions-mtpsession)
 - [Error Handling](#error-handling)
 - [Multithreading](#multithreading)
@@ -370,6 +371,47 @@ data  = config.read_bytes()
 
 ---
 
+### Local Drives (`Storages`)
+
+> **Note:** `Storages` deals with **local Windows drives only** (`C:\`, `D:\`, …). It does not enumerate MTP storages on a device — for that use `device.storages()` (see [`MTPDevice`](#mtpdevice)).
+
+`Storages` is a small helper that lists all logical drives currently visible to Windows and reports their type. It is handy for finding removable media (SD cards, USB flash drives) or fixed volumes when you need to pick a destination for `download_to()` / `download_folder()`.
+
+```python
+from winmtp import Storages
+
+local = Storages()
+info = local.storages()
+
+print(info["storages"])   # ['C:\\', 'D:\\', 'E:\\']
+print(info["types"])      # ['FIXED', 'FIXED', 'REMOVABLE']
+```
+
+`storages()` returns a `dict` with two keys:
+
+| Key | Type | Description |
+|---|---|---|
+| `"storages"` | `List[str]` | Root paths of existing logical drives (`"C:\\"`, `"D:\\"`, …) |
+| `"types"` | `List[str]` | Drive type for each entry — `FIXED`, `REMOVABLE`, `REMOTE`, `CDROM`, `RAMDISK`, `UNKNOWN`, or `NO_ROOT_DIR` |
+
+Example — pick the first removable drive as a backup destination:
+
+```python
+import winmtp
+
+drives = winmtp.storages()
+removable = next(
+    (path for path, kind in zip(drives["storages"], drives["types"])
+     if kind == "REMOVABLE"),
+    None,
+)
+if removable is None:
+    raise RuntimeError("No removable drive found")
+
+device = winmtp.connect(0)
+(device.storages()[0] / "DCIM" / "Camera").download_to(removable)
+```
+
 ## Persistent Sessions (`MTPSession`)
 
 Every `MTPPath.*` call opens and closes the WPD device from scratch. For **bulk operations** this is slow and unstable (especially on Huawei/Xiaomi — the device may crash after 50+ consecutive reconnects).
@@ -632,6 +674,14 @@ After `reset_com()`, the next call will automatically recreate the COM thread. *
 | `upload_folder(local, remote, ...)` | `MTPPath` |
 | `remove(path, recursive, ...)` | `None` |
 | `rename(path, new_name)` | `None` |
+
+---
+
+### `Storages`
+
+| Method | Returns |
+|---|---|
+| `storages()` | `Dict[str, List[str]]` with keys `"storages"` (drive roots) and `"types"` (drive types) |
 
 ---
 

@@ -4,7 +4,7 @@ winmtp — синхронная и потокобезопасная Python-би�
 """
 
 from pathlib import Path
-from typing import List, Union
+from typing import Dict, List, Union
 
 from .code.client import MTPDevice, MTPSession
 from .code.exceptions import (
@@ -35,7 +35,7 @@ def to_app_path(path) -> Union[Union[Path, MTPPath], str]:
         return MTPPath.from_uri(s, resolve=True)
     return Path(s)
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 __author__ = "TermoRadiactiveCat"
 
 __all__ = [
@@ -63,7 +63,9 @@ __all__ = [
     "MTPDeviceLockedError",
     "MTPPermissionError",
     "MTPTimeoutError",
-    "MTPCancelledError",
+    "MTPCancelledError", 
+    # Внешние накопители
+    "Storages",
 ]
 
 
@@ -82,6 +84,14 @@ def list_devices() -> List[MTPDevice]:
     Возвращает список всех подключенных в данный момент MTP/WPD-устройств.
     """
     return MTPDevice.list_all()
+
+def storages() -> Dict[str, List[str]]:
+    """
+    Возвращает список всех подключенных в данный момент внешних накопителей (USB флешки, SD/microSD карты).
+    """
+    from .code.storages import Storages
+    
+    return Storages.storages()
 
 
 def connect(target: Union[str, int] = 0) -> MTPDevice:
