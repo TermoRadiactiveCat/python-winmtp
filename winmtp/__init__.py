@@ -6,6 +6,7 @@ winmtp — синхронная и потокобезопасная Python-би�
 from pathlib import Path
 from typing import Dict, List, Union
 
+from .code.storages import Storages
 from .code.client import MTPDevice, MTPSession
 from .code.exceptions import (
     MTPCancelledError,
@@ -35,7 +36,7 @@ def to_app_path(path) -> Union[Union[Path, MTPPath], str]:
         return MTPPath.from_uri(s, resolve=True)
     return Path(s)
 
-__version__ = "0.1.5"
+__version__ = "0.1.7"
 __author__ = "TermoRadiactiveCat"
 
 __all__ = [
@@ -89,8 +90,6 @@ def storages() -> Dict[str, List[str]]:
     """
     Возвращает список всех подключенных в данный момент внешних накопителей (USB флешки, SD/microSD карты).
     """
-    from .code.storages import Storages
-    
     return Storages.storages()
 
 

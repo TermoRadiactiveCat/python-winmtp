@@ -378,10 +378,9 @@ data  = config.read_bytes()
 `Storages` is a small helper that lists all logical drives currently visible to Windows and reports their type. It is handy for finding removable media (SD cards, USB flash drives) or fixed volumes when you need to pick a destination for `download_to()` / `download_folder()`.
 
 ```python
-from winmtp import Storages
+import winmtp
 
-local = Storages()
-info = local.storages()
+info = winmtp.storages()
 
 print(info["storages"])   # ['C:\\', 'D:\\', 'E:\\']
 print(info["types"])      # ['FIXED', 'FIXED', 'REMOVABLE']

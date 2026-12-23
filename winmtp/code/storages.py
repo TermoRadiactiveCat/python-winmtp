@@ -8,7 +8,8 @@ class Storages:
     def __init__(self) -> None:
         pass
 
-    def storages(self) -> Dict[str, List[str]]:
+    @classmethod
+    def storages(cls) -> Dict[str, List[str]]:
         kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel32.GetLogicalDriveStringsW.restype = wintypes.DWORD
         kernel32.GetLogicalDriveStringsW.argtypes = [wintypes.DWORD, wintypes.LPWSTR]
